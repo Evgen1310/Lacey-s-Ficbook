@@ -303,6 +303,6 @@ class UserStorage(
         pageNumber: Int,
         userList: List<User>,
     ): List<User> {
-        return valuesByPage(pageNumber, userList)
+        return userList.sliceAndMap(pageNumber) { it }
     }
 }

@@ -64,13 +64,13 @@ fun <IN: Any> getValuesByIdsFromMap(ids: List<Int>, collection: Map<Int, IN>) =
 /*!
 Тип: вычисление
  */
-fun <IN : Any> valuesByPage(
+inline fun <T, R> Iterable<T>.sliceAndMap(
     pageNumber: Int,
-    list: List<IN>,
-): List<IN> = list
-    .drop(pageNumber * INPAGE_DOP)
+    crossinline transform: (T) -> R
+): List<R> = this
+    .drop(pageNumber.coerceAtLeast(0) * INPAGE_DOP)
     .take(INPAGE_DOP)
-
+    .map { transform(it) }
 
 /*!
 Тип: вычисление

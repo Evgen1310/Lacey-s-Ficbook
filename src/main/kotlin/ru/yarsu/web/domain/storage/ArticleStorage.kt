@@ -198,7 +198,7 @@ class ArticleStorage(articles: List<Article>) {
     Функция по расчёту количества страниц для предложенной коллекции
     Оперирует: бизнес-логика
      */
-    fun pageAmount(articles: List<Article>): Int {
+    fun pageAmount(articles: List<*>): Int {
         return getPageAmount(INPAGE, articles)
     }
 
@@ -212,6 +212,6 @@ class ArticleStorage(articles: List<Article>) {
         pageNumber: Int,
         articles: List<Article>,
     ): List<Article> {
-        return valuesByPage(pageNumber, articles)
+        return articles.sliceAndMap(pageNumber) { it }
     }
 }

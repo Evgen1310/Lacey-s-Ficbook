@@ -17,6 +17,7 @@ import ru.yarsu.web.domain.prepareChosenFilters
 import ru.yarsu.web.domain.storage.AddonStorage
 import ru.yarsu.web.domain.storage.ArticleStorage
 import ru.yarsu.web.domain.storage.UserStorage
+import ru.yarsu.web.domain.storage.sliceAndMap
 import ru.yarsu.web.funs.checkForErrorInAge
 import ru.yarsu.web.funs.checkForErrorInForm
 import ru.yarsu.web.funs.lensOrDefault
@@ -48,16 +49,16 @@ class ArticleListHandler(
         val paramsForFilter = createFilterParams(ages, forms, hasFilterError)
 
         val articles = storage.sortAndFilterArticlesFromStorage(paramsForFilter)
+            .sliceAndMap(page) { addon.getArticleWithData(userInfo, it) }
 
         val paginator = Paginator(page, storage.pageAmount(articles), uri.removeQueries("page"))
 
-        val articlesWithData = addon.makeArticlesWithData(userInfo, storage.articlesByPageNumber(page, articles))
         val chosenFilters = prepareChosenFilters(paramsForFilter)
         val errorStrings = prepareErrorStrings(paramsForFilter.error, articles.size)
 
         val viewModel =
             ArticleListVM(
-                articlesWithData,
+                articles,
                 chosenFilters,
                 paginator,
                 errorStrings,

@@ -548,12 +548,12 @@ class AddonStorage(
     fun formsByPageNumber(
         pageNumber: Int,
     ): List<Form> {
-        return valuesByPage(pageNumber,getFormsValues())
+        return getFormsValues().sliceAndMap(pageNumber) { it }
     }
 
     fun genresByPageNumber(
         pageNumber: Int,
     ): List<Genre> {
-        return valuesByPage(pageNumber,getGenresValues())
+        return getGenresValues().sliceAndMap(pageNumber) { it }
     }
 }
