@@ -85,3 +85,7 @@ inline fun <T, V> Iterable<T>.filterIfNotEmpty(
     allowed: Collection<V>,
     selector: (T) -> V
 ): Iterable<T> = if (allowed.isEmpty()) this else filter { selector(it) in allowed }
+
+inline fun <T, K> Iterable<T>.frequenciesBy(
+    crossinline selector: (T) -> K
+): Map<K, Int> = groupingBy(selector).eachCount()
