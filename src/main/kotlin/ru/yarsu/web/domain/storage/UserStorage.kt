@@ -85,8 +85,13 @@ class UserStorage(
         role: Int = user.role
     ) {
         val passwordNew = passwordHandler.createNewPasswordOrReturnOld(password, user.password)
-        val updatedUser = createCopyOfUser(user, nickname, passwordNew, about, role)
-        addUserToStorage(updatedUser)
+        createCopyOfUser(
+            user,
+            nickname,
+            passwordNew,
+            about,
+            role
+        ).let(::addUserToStorage)
     }
 
     /*!
@@ -167,8 +172,8 @@ class UserStorage(
         date: LocalDateTime,
         role: Int = RolesEnums.AUTHOR.id,
     ) {
-        val newUser = createUserWithPassword(nickname, login, password, about, date, role)
-        addUserToStorage(newUser)
+        createUserWithPassword(nickname, login, password, about, date, role)
+            .let(::addUserToStorage)
     }
 
     /*!
@@ -217,8 +222,9 @@ class UserStorage(
     Оперирует: строение User, строение UserStorage
      */
     fun getUserInfo(login: String): UserInfo {
-        val user = getUserFromStorage(login)
-        return createUserInfo(user?.login, user?.nickName, user?.about)
+        return getUserFromStorage(login)?.let { user ->
+            createUserInfo(user.login, user.nickName, user.about)
+        } ?: createUserInfo()
     }
 
     /*!
@@ -226,7 +232,11 @@ class UserStorage(
     Функция по созданию объекта UserInfo из объекта User
     Оперирует: строение UserInfo
      */
-    private fun createUserInfo(login: String?, nickname: String?, about: String?): UserInfo {
+    private fun createUserInfo(
+        login: String? = null,
+        nickname: String? = null,
+        about: String? = null
+    ): UserInfo {
         return UserInfo(
             login ?: "",
             nickname ?: "",
@@ -240,15 +250,8 @@ class UserStorage(
     Оболочка для createUserWithData()
     Оперирует: строение UserWithData
      */
-    fun makeUsersWithData(users: List<User>): List<UserWithData> {
-        val usersWithData = mutableListOf<UserWithData>()
-        users.forEach { user ->
-            usersWithData.add(
-                createUserWithData(user)
-            )
-        }
-        return usersWithData
-    }
+    fun makeUsersWithData(users: List<User>): List<UserWithData>
+        = users.map { createUserWithData(it) }
 
     /*!
     Тип: вычисление, конструктор
