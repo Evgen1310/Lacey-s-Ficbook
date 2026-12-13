@@ -556,4 +556,28 @@ class AddonStorage(
     ): List<Genre> {
         return getGenresValues().sliceAndMap(pageNumber) { it }
     }
+
+    fun findMostPopularTag(articles: List<Article>): Int? {
+        val allTags = mutableListOf<Int>()
+        for (article in articles) {
+            for (tagId in article.tagsArt) {
+                allTags.add(tagId)
+            }
+        }
+        val tagFrequencies = mutableMapOf<Int, Int>()
+        for (tagId in allTags) {
+            val currentCount = tagFrequencies[tagId] ?: 0
+            tagFrequencies[tagId] = currentCount + 1
+        }
+        var bestTag: Int? = null
+        var maxCount = -1
+        for ((tagId, count) in tagFrequencies) {
+            if (count > maxCount) {
+                maxCount = count
+                bestTag = tagId
+            }
+        }
+        return bestTag
+    }
+
 }
