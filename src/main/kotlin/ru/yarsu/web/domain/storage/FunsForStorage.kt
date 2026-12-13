@@ -71,6 +71,7 @@ fun <IN : Any> valuesByPage(
     .drop(pageNumber * INPAGE_DOP)
     .take(INPAGE_DOP)
 
+
 /*!
 Тип: вычисление
 Функция для определения количества страниц любой коллекции
@@ -79,3 +80,8 @@ fun <IN : Any> valuesByPage(
 fun getPageAmount(inpage: Int, collection: Collection<*>): Int {
     return ceil(collection.size.toDouble() / inpage).toInt()
 }
+
+inline fun <T, V> Iterable<T>.filterIfNotEmpty(
+    allowed: Collection<V>,
+    selector: (T) -> V
+): Iterable<T> = if (allowed.isEmpty()) this else filter { selector(it) in allowed }

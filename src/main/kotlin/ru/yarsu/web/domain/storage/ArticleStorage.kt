@@ -69,8 +69,8 @@ class ArticleStorage(articles: List<Article>) {
             articles.sortedBy { it.dateAdd }
         } else
             articles
-                .filter { filterParams.ageParams.isEmpty() || filterParams.ageParams.contains(it.censorAge) }
-                .filter { filterParams.formParams.isEmpty() || filterParams.formParams.contains(it.formArt) }
+                .filterIfNotEmpty(filterParams.ageParams) { it.censorAge }
+                .filterIfNotEmpty(filterParams.formParams) { it.formArt }
                 .sortedBy(Article::dateAdd)
     }
 
