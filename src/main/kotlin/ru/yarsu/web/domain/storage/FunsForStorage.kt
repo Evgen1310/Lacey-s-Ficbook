@@ -64,18 +64,12 @@ fun <IN: Any> getValuesByIdsFromMap(ids: List<Int>, collection: Map<Int, IN>) =
 /*!
 Тип: вычисление
  */
-fun <IN: Any> valuesByPage(
+fun <IN : Any> valuesByPage(
     pageNumber: Int,
     list: List<IN>,
-): List<IN> {
-    val resultList = mutableListOf<IN>()
-    for (i in 0..<INPAGE_DOP) {
-        if (i + pageNumber * INPAGE_DOP < list.size) {
-            resultList.add(list[i + pageNumber * INPAGE_DOP])
-        }
-    }
-    return resultList
-}
+): List<IN> = list
+    .drop(pageNumber * INPAGE_DOP)
+    .take(INPAGE_DOP)
 
 /*!
 Тип: вычисление
