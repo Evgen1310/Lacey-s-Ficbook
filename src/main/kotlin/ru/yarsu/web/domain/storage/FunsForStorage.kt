@@ -6,7 +6,11 @@ import kotlin.math.ceil
 Тип: вычисление
  */
 fun <IN: Any> checkValueInCollectionsWithIgnore (value: IN?, ignore: IN? = null, collection: Collection<IN>): Boolean {
-    return (value != null) && (value != ignore) && (value in collection)
+    return (value != null) && (
+            collection
+                .filter { it != ignore }
+                .any {it == value}
+            )
 }
 
 /*!
@@ -46,13 +50,10 @@ fun <IN: Any, OUT> addValueToMap(id: OUT, element: IN, storage: Map<OUT, IN>) =
 /*!
 Тип: вычисление
  */
-fun newIdForMap(list: Map<Int, Any>): Int {
-    val ids = list.keys
-    var id = ids.maxOrNull()?.plus(1) ?: 1
-    while (id in ids)
-        id += 1
-    return id
-}
+inline fun <K, V> Map<K, V>.nextId(
+    defaultStart: Int = 1,
+    selector: (K) -> Int
+): Int = keys.maxOfOrNull(selector)?.plus(1) ?: defaultStart
 
 /*!
 Тип: вычисление
@@ -63,18 +64,13 @@ fun <IN: Any> getValuesByIdsFromMap(ids: List<Int>, collection: Map<Int, IN>) =
 /*!
 Тип: вычисление
  */
-fun <IN: Any> valuesByPage(
+inline fun <T, R> Iterable<T>.sliceAndMap(
     pageNumber: Int,
-    list: List<IN>,
-): List<IN> {
-    val resultList = mutableListOf<IN>()
-    for (i in 0..<INPAGE_DOP) {
-        if (i + pageNumber * INPAGE_DOP < list.size) {
-            resultList.add(list[i + pageNumber * INPAGE_DOP])
-        }
-    }
-    return resultList
-}
+    crossinline transform: (T) -> R
+): List<R> = this
+    .drop(pageNumber.coerceAtLeast(0) * INPAGE_DOP)
+    .take(INPAGE_DOP)
+    .map { transform(it) }
 
 /*!
 Тип: вычисление
@@ -84,3 +80,12 @@ fun <IN: Any> valuesByPage(
 fun getPageAmount(inpage: Int, collection: Collection<*>): Int {
     return ceil(collection.size.toDouble() / inpage).toInt()
 }
+
+inline fun <T, V> Iterable<T>.filterIfNotEmpty(
+    allowed: Collection<V>,
+    selector: (T) -> V
+): Iterable<T> = if (allowed.isEmpty()) this else filter { selector(it) in allowed }
+
+inline fun <T, K> Iterable<T>.frequenciesBy(
+    crossinline selector: (T) -> K
+): Map<K, Int> = groupingBy(selector).eachCount()

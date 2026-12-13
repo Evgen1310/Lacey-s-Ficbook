@@ -3,9 +3,7 @@ package ru.yarsu.web.domain.storage
 import ru.yarsu.web.domain.FilterParams
 import ru.yarsu.web.domain.article.Article
 import ru.yarsu.web.domain.article.ArticleCreationParams
-import ru.yarsu.web.users.User
 import java.time.LocalDateTime
-import kotlin.math.ceil
 
 const val INPAGE = 10
 
@@ -67,48 +65,13 @@ class ArticleStorage(articles: List<Article>) {
     Оперирует: ?
      */
     private fun sortAndFilterArticles(articles: List<Article>, filterParams: FilterParams): List<Article> {
-        var result = sortArticlesByDate(articles)
-        if (filterParams.error) {
-            return result
-        }
-        result = filterArticlesByAge(result, filterParams.ageParams)
-        result = filterArticlesByForm(result, filterParams.formParams)
-        return result
-    }
-
-    /*!
-    Тип: вычисление
-    Функция по сортировке предложенной коллекции статей по свежести дат
-    Оперирует: строение Article
-     */
-    private fun sortArticlesByDate(articles: List<Article>): List<Article> {
-        return articles.sortedWith { o1, o2 -> o1.dateAdd.compareTo(o2.dateAdd) }
-    }
-
-    /*!
-    Тип: вычисление
-    Функция по фильтрации предложенной коллекции статей по ID возрастных ограничений
-    Оперирует: строение Article
-     */
-    private fun filterArticlesByAge(articles: List<Article>, ageParams: List<Int>): List<Article> {
-        return if (ageParams.isEmpty()) {
+        return if (filterParams.error) {
+            articles.sortedBy { it.dateAdd }
+        } else
             articles
-        } else {
-            articles.filter { ageParams.contains(it.censorAge) }
-        }
-    }
-
-    /*!
-    Тип: вычисление
-    Функция по фильтрации предложенной коллекции статей по ID форм
-    Оперирует: строение Article
-     */
-    private fun filterArticlesByForm(articles: List<Article>, formParams: List<Int>): List<Article> {
-        return if (formParams.isEmpty()) {
-            articles
-        } else {
-            articles.filter { formParams.contains(it.formArt) }
-        }
+                .filterIfNotEmpty(filterParams.ageParams) { it.censorAge }
+                .filterIfNotEmpty(filterParams.formParams) { it.formArt }
+                .sortedBy(Article::dateAdd)
     }
 
     /*!
@@ -117,7 +80,7 @@ class ArticleStorage(articles: List<Article>) {
     Оперирует: строение ArticleStorage
      */
     private fun newIdForStorage(): Int {
-        return newIdForMap(articlesMap)
+        return articlesMap.nextId { it }
     }
 
     /*!
@@ -142,11 +105,9 @@ class ArticleStorage(articles: List<Article>) {
         creationParams: ArticleCreationParams,
         annotation: String,
         login: String
-    ): Int {
-        val id = newIdForStorage()
-        val article = createArticle(dateTime, name, creationParams, annotation, id, login)
-        return addArticleToStorage(article)
-    }
+    ): Int =
+        createArticle(dateTime, name, creationParams, annotation, newIdForStorage(), login)
+            .let(::addArticleToStorage)
 
     /*!
     Тип: вычисление, конструктор
@@ -186,8 +147,8 @@ class ArticleStorage(articles: List<Article>) {
         login: String,
         tags: List<Int>,
         chapters: List<Int>
-    ): Int {
-        val updatedArticle = createCopyOfArticle(
+    ): Int =
+        createCopyOfArticle(
             article = originalArticle,
             newName = newName,
             creationParams = creationParams,
@@ -195,9 +156,7 @@ class ArticleStorage(articles: List<Article>) {
             login = login,
             tags = tags,
             chapters = chapters
-        )
-        return addArticleToStorage(updatedArticle)
-    }
+        ).let(::addArticleToStorage)
 
     /*!
     Тип: вычисление
@@ -239,7 +198,7 @@ class ArticleStorage(articles: List<Article>) {
     Функция по расчёту количества страниц для предложенной коллекции
     Оперирует: бизнес-логика
      */
-    fun pageAmount(articles: List<Article>): Int {
+    fun pageAmount(articles: List<*>): Int {
         return getPageAmount(INPAGE, articles)
     }
 
@@ -253,6 +212,6 @@ class ArticleStorage(articles: List<Article>) {
         pageNumber: Int,
         articles: List<Article>,
     ): List<Article> {
-        return valuesByPage(pageNumber, articles)
+        return articles.sliceAndMap(pageNumber) { it }
     }
 }
