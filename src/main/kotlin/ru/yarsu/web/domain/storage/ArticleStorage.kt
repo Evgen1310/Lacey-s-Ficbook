@@ -67,48 +67,13 @@ class ArticleStorage(articles: List<Article>) {
     Оперирует: ?
      */
     private fun sortAndFilterArticles(articles: List<Article>, filterParams: FilterParams): List<Article> {
-        var result = sortArticlesByDate(articles)
-        if (filterParams.error) {
-            return result
-        }
-        result = filterArticlesByAge(result, filterParams.ageParams)
-        result = filterArticlesByForm(result, filterParams.formParams)
-        return result
-    }
-
-    /*!
-    Тип: вычисление
-    Функция по сортировке предложенной коллекции статей по свежести дат
-    Оперирует: строение Article
-     */
-    private fun sortArticlesByDate(articles: List<Article>): List<Article> {
-        return articles.sortedWith { o1, o2 -> o1.dateAdd.compareTo(o2.dateAdd) }
-    }
-
-    /*!
-    Тип: вычисление
-    Функция по фильтрации предложенной коллекции статей по ID возрастных ограничений
-    Оперирует: строение Article
-     */
-    private fun filterArticlesByAge(articles: List<Article>, ageParams: List<Int>): List<Article> {
-        return if (ageParams.isEmpty()) {
+        return if (filterParams.error) {
+            articles.sortedBy { it.dateAdd }
+        } else
             articles
-        } else {
-            articles.filter { ageParams.contains(it.censorAge) }
-        }
-    }
-
-    /*!
-    Тип: вычисление
-    Функция по фильтрации предложенной коллекции статей по ID форм
-    Оперирует: строение Article
-     */
-    private fun filterArticlesByForm(articles: List<Article>, formParams: List<Int>): List<Article> {
-        return if (formParams.isEmpty()) {
-            articles
-        } else {
-            articles.filter { formParams.contains(it.formArt) }
-        }
+                .filter { filterParams.ageParams.isEmpty() || filterParams.ageParams.contains(it.censorAge) }
+                .filter { filterParams.formParams.isEmpty() || filterParams.formParams.contains(it.formArt) }
+                .sortedBy(Article::dateAdd)
     }
 
     /*!
