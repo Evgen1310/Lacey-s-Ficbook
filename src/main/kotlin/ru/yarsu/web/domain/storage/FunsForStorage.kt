@@ -50,13 +50,10 @@ fun <IN: Any, OUT> addValueToMap(id: OUT, element: IN, storage: Map<OUT, IN>) =
 /*!
 Тип: вычисление
  */
-fun newIdForMap(list: Map<Int, Any>): Int {
-    val ids = list.keys
-    var id = ids.maxOrNull()?.plus(1) ?: 1
-    while (id in ids)
-        id += 1
-    return id
-}
+inline fun <K, V> Map<K, V>.nextId(
+    defaultStart: Int = 1,
+    selector: (K) -> Int
+): Int = keys.maxOfOrNull(selector)?.plus(1) ?: defaultStart
 
 /*!
 Тип: вычисление

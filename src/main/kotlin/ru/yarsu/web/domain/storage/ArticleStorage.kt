@@ -80,7 +80,7 @@ class ArticleStorage(articles: List<Article>) {
     Оперирует: строение ArticleStorage
      */
     private fun newIdForStorage(): Int {
-        return newIdForMap(articlesMap)
+        return articlesMap.nextId { it }
     }
 
     /*!

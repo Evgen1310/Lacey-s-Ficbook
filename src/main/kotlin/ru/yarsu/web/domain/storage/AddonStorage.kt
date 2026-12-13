@@ -215,10 +215,10 @@ class AddonStorage(
     Оперирует: строение AddonStorage
      */
     fun getNewIdForms(): Int {
-        return newIdForMap(formsMap)
+        return formsMap.nextId { it }
     }
     private fun getNewIdGenres(): Int {
-        return newIdForMap(genresMap)
+        return genresMap.nextId { it }
     }
 
 
@@ -295,7 +295,7 @@ class AddonStorage(
             return existingId
         }
 
-        val newTag = createTag(newIdForMap(tagsMap), tagName)
+        val newTag = createTag(tagsMap.nextId { it }, tagName)
         addTagToStorage(newTag)
         return newTag.idTag
     }
@@ -356,7 +356,7 @@ class AddonStorage(
             if (existing != -1) {
                 ids.add(existing)
             } else {
-                val newId = newIdForMap(updatedMap)
+                val newId = updatedMap.nextId { it }
                 val newTag = createTag(newId, tagName)
                 updatedMap = addTagAndGetStorage(newTag, updatedMap)
                 ids.add(newId)
@@ -416,7 +416,7 @@ class AddonStorage(
                     updatedMap = addChapterAndGetStorage(createChapter(chapterNum, name, content, oldId), updatedMap)
                     chapterIds.add(oldId)
                 } else {
-                    val newId = newIdForMap(updatedMap)
+                    val newId = updatedMap.nextId { it }
                     updatedMap = addChapterAndGetStorage(createChapter(chapterNum, name, content, newId), updatedMap)
                     chapterIds.add(newId)
                 }
@@ -424,7 +424,7 @@ class AddonStorage(
         }
 
         if (chaptersNewField != -1) {
-            val newId = newIdForMap(updatedMap)
+            val newId = updatedMap.nextId { it }
             updatedMap = addChapterAndGetStorage(createChapter(chaptersNewField, namesNewField, textsNewField, newId), updatedMap)
             chapterIds.add(newId)
         }
