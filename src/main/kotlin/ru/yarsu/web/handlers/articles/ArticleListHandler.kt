@@ -10,13 +10,17 @@ import org.http4k.lens.Query
 import org.http4k.lens.RequestContextLens
 import org.http4k.lens.int
 import ru.ac.uniyar.web.templates.ContextAwareViewRender
+import ru.yarsu.web.domain.FilterParams
 import ru.yarsu.web.domain.Paginator
 import ru.yarsu.web.domain.article.AgeRatingBook
+import ru.yarsu.web.domain.article.Article
+import ru.yarsu.web.domain.article.ArticleWithData
 import ru.yarsu.web.domain.createFilterParams
 import ru.yarsu.web.domain.prepareChosenFilters
 import ru.yarsu.web.domain.storage.AddonStorage
 import ru.yarsu.web.domain.storage.ArticleStorage
 import ru.yarsu.web.domain.storage.UserStorage
+import ru.yarsu.web.domain.storage.filterIfNotEmpty
 import ru.yarsu.web.domain.storage.sliceAndMap
 import ru.yarsu.web.funs.checkForErrorInAge
 import ru.yarsu.web.funs.checkForErrorInForm
@@ -25,6 +29,7 @@ import ru.yarsu.web.funs.lensOrNull
 import ru.yarsu.web.funs.prepareErrorStrings
 import ru.yarsu.web.models.ArticleListVM
 import ru.yarsu.web.users.User
+import ru.yarsu.web.users.UserInfo
 
 class ArticleListHandler(
     private val htmlView: ContextAwareViewRender,
@@ -48,8 +53,7 @@ class ArticleListHandler(
         val hasFilterError = (checkForErrorInAge(ages, uri) || checkForErrorInForm(forms, uri))
         val paramsForFilter = createFilterParams(ages, forms, hasFilterError)
 
-        val articles = storage.sortAndFilterArticlesFromStorage(paramsForFilter)
-            .sliceAndMap(page) { addon.getArticleWithData(userInfo, it) }
+        val articles = makeArticlesForDisplay(paramsForFilter, page, userInfo)
 
         val paginator = Paginator(page, storage.pageAmount(articles), uri.removeQueries("page"))
 
@@ -67,5 +71,17 @@ class ArticleListHandler(
             )
 
         return Response(Status.OK).with(htmlView(request) of viewModel)
+    }
+
+    fun makeArticlesForDisplay(
+        paramsForFilter: FilterParams, page: Int, userInfo: UserInfo
+    ): List<ArticleWithData> {
+        return storage.sortAndFilterArticlesFromStorage(paramsForFilter)
+            .sliceAndMap(page) { addon.getArticleWithData(userInfo, it) }
+//        articles
+//            .filterIfNotEmpty(paramsForFilter.ageParams) { it.censorAge }
+//            .filterIfNotEmpty(paramsForFilter.formParams) { it.formArt }
+//            .sortedBy(Article::dateAdd)
+//            .sliceAndMap(page) { addon.getArticleWithData(userInfo, it) }
     }
 }

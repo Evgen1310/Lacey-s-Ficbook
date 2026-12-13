@@ -563,5 +563,4 @@ class AddonStorage(
             .frequenciesBy { it }
             .maxByOrNull { it.value }
             ?.key
-
 }
