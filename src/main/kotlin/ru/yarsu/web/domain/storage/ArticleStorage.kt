@@ -3,9 +3,7 @@ package ru.yarsu.web.domain.storage
 import ru.yarsu.web.domain.FilterParams
 import ru.yarsu.web.domain.article.Article
 import ru.yarsu.web.domain.article.ArticleCreationParams
-import ru.yarsu.web.users.User
 import java.time.LocalDateTime
-import kotlin.math.ceil
 
 const val INPAGE = 10
 
@@ -107,11 +105,9 @@ class ArticleStorage(articles: List<Article>) {
         creationParams: ArticleCreationParams,
         annotation: String,
         login: String
-    ): Int {
-        val id = newIdForStorage()
-        val article = createArticle(dateTime, name, creationParams, annotation, id, login)
-        return addArticleToStorage(article)
-    }
+    ): Int =
+        createArticle(dateTime, name, creationParams, annotation, newIdForStorage(), login)
+            .let(::addArticleToStorage)
 
     /*!
     Тип: вычисление, конструктор
@@ -151,8 +147,8 @@ class ArticleStorage(articles: List<Article>) {
         login: String,
         tags: List<Int>,
         chapters: List<Int>
-    ): Int {
-        val updatedArticle = createCopyOfArticle(
+    ): Int =
+        createCopyOfArticle(
             article = originalArticle,
             newName = newName,
             creationParams = creationParams,
@@ -160,9 +156,7 @@ class ArticleStorage(articles: List<Article>) {
             login = login,
             tags = tags,
             chapters = chapters
-        )
-        return addArticleToStorage(updatedArticle)
-    }
+        ).let(::addArticleToStorage)
 
     /*!
     Тип: вычисление
