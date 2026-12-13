@@ -6,7 +6,11 @@ import kotlin.math.ceil
 Тип: вычисление
  */
 fun <IN: Any> checkValueInCollectionsWithIgnore (value: IN?, ignore: IN? = null, collection: Collection<IN>): Boolean {
-    return (value != null) && (value != ignore) && (value in collection)
+    return (value != null) && (
+            collection
+                .filter { it != ignore }
+                .any {it == value}
+            )
 }
 
 /*!
